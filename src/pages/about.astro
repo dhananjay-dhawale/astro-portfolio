@@ -1,20 +1,206 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import AboutMe from '../components/AboutMe.tsx';
-import ExperienceTimeline from '../components/ExperienceTimeline.tsx';
-import GitHubStats from '../components/GitHubStats.tsx';
-import LichessStats from '../components/LichessStats.tsx';
-import StarBackground from '../components/StarBackground.tsx';
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { ArrowRight, ArrowLeft, Gamepad2 } from "lucide-react";
+const base = import.meta.env.BASE_URL;
+const photos = [
+  ["shore", "Low tide", "Dhananjay standing in the shallows by the sea"],
+  ["ride", "Lakeside pit stop", "Dhananjay on a motorcycle overlooking a lake"],
+  ["hills", "Golden hour", "Dhananjay on a rocky trail above a green valley"],
+  ["beach", "Beach day", "Dhananjay smiling on a palm-lined beach"],
+];
 ---
 
-<BaseLayout>
-  <div class="relative">
-    <StarBackground client:load />
-    <div class="relative z-10">
-      <AboutMe client:load />
-      <ExperienceTimeline client:visible />
-      <GitHubStats client:visible />
-      <LichessStats client:load />
+<BaseLayout page="About">
+  <section class="wrap inner">
+    <h1>
+      About me<span>.</span>
+    </h1>
+    <div class="bio">
+      <aside
+        class="quests"
+        aria-label="Side quests"
+        aria-roledescription="carousel"
+      >
+        <div class="photos" aria-live="polite">
+          {photos.map(([name, caption, alt], index) => (
+            <figure hidden={index !== 0}>
+              <img
+                src={base + "quests/" + name + ".webp"}
+                width="900"
+                height="1200"
+                alt={alt}
+              />
+              <figcaption>
+                {caption}{" "}
+                <span>
+                  0{index + 1} / 0{photos.length}
+                </span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+        <div class="bar">
+          <h2>
+            <Gamepad2 size={23} /> Side quests
+          </h2>
+          <button class="icon" aria-label="Previous photo" data-step="-1">
+            <ArrowLeft size={18} />
+          </button>
+          <button class="icon" aria-label="Next photo" data-step="1">
+            <ArrowRight size={18} />
+          </button>
+        </div>
+      </aside>
+      <div class="prose">
+        <h2>Hi, I’m Dhananjay.</h2>
+        <p>
+          I’m a software development engineer at the Bank of New York in Pune. I
+          work on backend services and AI tools that help other engineers find
+          existing solutions and test their code.
+        </p>
+        <h3>Engineering at BNY</h3>
+        <p>
+          I built custom MCP servers and experimented with how to split source
+          code into useful chunks for retrieval. I also worked with my team on a
+          tool that turns Jira tickets into integration tests and runs them from
+          Jira.
+        </p>
+        <p>
+          On the backend, I designed a Hazelcast caching strategy that improved
+          API performance by 15% and reduced external network calls by 20%.
+        </p>
+        <h3>Teaching and competing</h3>
+        <p>
+          I graduated from VNIT Nagpur in 2023 with a B.Tech in Computer Science
+          and Engineering. While there, I taught data structures and algorithms
+          to students from several colleges.
+        </p>
+        <p>
+          I’ve solved 4,000+ problems across coding platforms and reached
+          Guardian on LeetCode, Expert on Codeforces and five stars on CodeChef.
+        </p>
+        <h3>Away from work</h3>
+        <p>
+          I play chess on <a href="https://lichess.org/@/D_JAY">Lichess</a>.
+          That interest made its way into Chess Analytics, where I can look back
+          at years of games.
+        </p>
+        <a class="more" href={base + "projects/"}>
+          Explore my projects <ArrowRight size={17} />
+        </a>
+      </div>
     </div>
-  </div>
+  </section>
 </BaseLayout>
+
+<script>
+  const gallery = document.querySelector(".quests")!;
+  const slides = gallery.querySelectorAll("figure");
+  let current = 0;
+  const change = (step: number) => {
+    const old = slides[current];
+    old.hidden = true;
+    current = (current + step + slides.length) % slides.length;
+    const slide = slides[current];
+    slide.hidden = false;
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+      slide.animate(
+        [
+          { opacity: 0.4, transform: "translateX(" + step * 14 + "px)" },
+          { opacity: 1, transform: "none" },
+        ],
+        { duration: 320, easing: "ease-out" },
+      );
+  };
+  gallery
+    .querySelectorAll<HTMLButtonElement>("button")
+    .forEach((button) =>
+      button.addEventListener("click", () =>
+        change(Number(button.dataset.step)),
+      ),
+    );
+  let start: Touch | undefined;
+  const photos = gallery.querySelector<HTMLElement>(".photos")!;
+  photos.addEventListener(
+    "touchstart",
+    (e) => (start = e.touches.length === 1 ? e.touches[0] : undefined),
+    { passive: true },
+  );
+  photos.addEventListener("touchend", (e) => {
+    if (!start) return;
+    const end = e.changedTouches[0],
+      dx = end.clientX - start.clientX,
+      dy = end.clientY - start.clientY;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5)
+      change(dx < 0 ? 1 : -1);
+    start = undefined;
+  });
+</script>
+
+<style>
+  .quests {
+    width: min(100%, 380px);
+    align-self: start;
+    margin-inline: auto;
+  }
+  figure {
+    position: relative;
+  }
+  img {
+    width: 100%;
+    border-radius: 18px;
+    aspect-ratio: 3/4;
+  }
+  figcaption {
+    position: absolute;
+    inset: auto 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 58px 18px 16px;
+    background: linear-gradient(transparent, #0b142dc9);
+    color: white;
+    font-size: 17px;
+    font-weight: 600;
+    border-radius: 0 0 18px 18px;
+  }
+  figcaption span {
+    font:
+      500 12px "IBM Plex Mono",
+      monospace;
+  }
+  .bar {
+    margin-top: 15px;
+    gap: 8px;
+  }
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-right: auto;
+    font-size: 20px;
+  }
+  h2 :global(svg) {
+    color: var(--blue);
+  }
+  .icon {
+    min-height: 40px;
+    height: 40px;
+    width: 40px;
+  }
+  @media (min-width: 761px) and (max-width: 920px) {
+    h2 {
+      font-size: 17px;
+      gap: 4px;
+    }
+    .bar {
+      gap: 4px;
+    }
+  }
+  @media (min-width: 761px) and (min-height: 640px) {
+    .quests {
+      position: sticky;
+      top: 32px;
+    }
+  }
+</style>

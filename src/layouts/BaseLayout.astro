@@ -1,45 +1,100 @@
 ---
-import '../styles/global.css';
-import Header from '../components/Header.tsx';
-import Footer from '../components/Footer.tsx';
+import "@fontsource-variable/dm-sans/wght.css";
+import "@fontsource/ibm-plex-mono/latin-500.css";
+import "../styles/global.css";
+import { Download, ArrowUp, Sun, Moon } from "lucide-react";
+const { page = "Home" } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const title =
+  (page === "Home" ? "" : page + " · ") +
+  "Dhananjay Dhawale | Software Engineer";
+const description =
+  "Software engineer at BNY in Pune. Explore my work on backend systems, AI tools, chess analytics and more.";
+const url = new URL(Astro.url.pathname, Astro.site);
 ---
 
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-    <!-- HTML Meta Tags -->
-    <title>Dhananjay Dhawale | Full-Stack Developer</title>
-    <meta name="description" content="I'm a passionate software developer building impactful projects with Spring Boot and Angular.">
-
-    <!-- Facebook Meta Tags -->
-    <meta property="og:url" content="https://dhananjay-dhawale.github.io/astro-portfolio/">
-    <meta property="og:type" content="website">
-    <meta property="og:title" content="Dhananjay Dhawale | Full-Stack Developer">
-    <meta property="og:description" content="I'm a passionate software developer building impactful projects with Spring Boot and Angular.">
-    <meta property="og:image" content="https://opengraph.b-cdn.net/production/images/368bf01b-2811-4989-948f-a2dc02cd2585.png?token=4c5SVJI-1mks787q8S7eF2akK6rX2IdSNWcgKdvMGzQ&height=681&width=1200&expires=33290166765">
-
-    <!-- Twitter Meta Tags -->
-    <meta name="twitter:card" content="summary_large_image">
-    <meta property="twitter:domain" content="dhananjay-dhawale.github.io">
-    <meta property="twitter:url" content="https://dhananjay-dhawale.github.io/astro-portfolio/">
-    <meta name="twitter:title" content="Dhananjay Dhawale | Full-Stack Developer">
-    <meta name="twitter:description" content="I'm a passionate software developer building impactful projects with Spring Boot and Angular.">
-    <meta name="twitter:image" content="https://opengraph.b-cdn.net/production/images/368bf01b-2811-4989-948f-a2dc02cd2585.png?token=4c5SVJI-1mks787q8S7eF2akK6rX2IdSNWcgKdvMGzQ&height=681&width=1200&expires=33290166765">
-
-    <!-- Meta Tags Generated via https://www.opengraph.xyz -->
-    
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      try {
+        if (localStorage.getItem("theme") === "light")
+          document.documentElement.dataset.theme = "light";
+      } catch {}
+    </script>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href={base + "favicon.svg"} />
+    <link rel="canonical" href={url} />
+    <meta property="og:url" content={url} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta
+      property="og:image"
+      content={new URL(base + "preview.png", Astro.site)}
+    />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
-  <body class="bg-gradient-to-b from-[#000814] via-[#001d3d] to-[#000814] text-white font-sans antialiased scroll-smooth">
-    <div class="flex flex-col min-h-screen">
-      <Header />
-      <main class="flex-1 flex items-center justify-center">
-        <div class="px-4 sm:px-8 md:px-16 lg:px-24 xl:px-32 py-8 w-full">
-          <slot />
-        </div>
-      </main>
-      <Footer />
-    </div>
+  <body id="top">
+    <a class="sr-only focus:not-sr-only" href="#main">
+      Skip to content
+    </a>
+    <header>
+      <div class="wrap bar">
+        <a href={base} class="brand">
+          <img src={base + "favicon.svg"} width="34" height="30" alt="" />
+          Dhananjay
+        </a>
+        <nav aria-label="Main">
+          {["Home", "About", "Projects", "Connect"].map((label) => (
+            <a
+              href={base + (label === "Home" ? "" : label.toLowerCase() + "/")}
+              aria-current={label === page ? "page" : undefined}
+            >
+              {label}
+            </a>
+          ))}
+        </nav>
+        <button id="theme" class="icon" aria-label="Toggle light mode">
+          <Sun size={19} className="sun" />
+          <Moon size={19} className="moon" />
+        </button>
+        <a
+          class="btn resume"
+          href={base + "resume.pdf"}
+          download="Dhananjay-Dhawale.pdf"
+        >
+          Resume <Download size={16} />
+        </a>
+      </div>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="wrap bar">
+      <span>© {new Date().getFullYear()} Dhananjay Dhawale</span>
+      <a href="#top">
+        Back to top <ArrowUp size={15} />
+      </a>
+    </footer>
+    <script>
+      const theme = document.querySelector("#theme")!;
+      const root = document.documentElement;
+      const sync = () =>
+        theme.setAttribute(
+          "aria-pressed",
+          String(root.dataset.theme === "light"),
+        );
+      sync();
+      theme.addEventListener("click", () => {
+        root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
+        sync();
+        try {
+          localStorage.setItem("theme", root.dataset.theme);
+        } catch {}
+      });
+    </script>
   </body>
 </html>

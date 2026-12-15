@@ -1,10 +1,101 @@
 ---
-import StarBackground from '../components/StarBackground.tsx';
-import Hero from '../components/Hero.tsx';
-import BaseLayout from '../layouts/BaseLayout.astro';
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Projects from "../components/Projects.astro";
+import Terminal from "../components/Terminal";
+import { FaGithub, FaLinkedin } from "react-icons/fa";
+import { ArrowDown, ArrowRight, SquareTerminal, X } from "lucide-react";
+const base = import.meta.env.BASE_URL;
 ---
 
 <BaseLayout>
-  <StarBackground client:load />
-  <Hero client:load />
+  <section class="hero">
+    <div class="wrap intro">
+      <div>
+        <p class="label">
+          <span class="dot"></span>Software engineer at BNY
+        </p>
+        <h1>
+          Dhananjay
+          <br />
+          Dhawale<span>.</span>
+        </h1>
+        <p class="lead">
+          I build backend systems and AI tools in Pune, India. Outside work, I
+          play chess and build apps around the things I love.
+        </p>
+        <div class="actions">
+          <a class="btn primary" href="#projects">
+            View projects <ArrowDown size={18} />
+          </a>
+          <a
+            class="icon"
+            href="https://github.com/dhananjay-dhawale"
+            aria-label="GitHub"
+          >
+            <FaGithub size={22} />
+          </a>
+          <a
+            class="icon"
+            href="https://www.linkedin.com/in/dhananjay-dhawale-829659198/"
+            aria-label="LinkedIn"
+          >
+            <FaLinkedin size={21} />
+          </a>
+          <button
+            class="icon"
+            data-terminal
+            aria-label="Open terminal"
+            title="Open terminal"
+          >
+            <SquareTerminal size={22} />
+          </button>
+        </div>
+      </div>
+      <button
+        class="desk"
+        data-terminal
+        aria-label="Open interactive terminal"
+        title="Open interactive terminal"
+      >
+        <img
+          src={base + "desk.svg"}
+          width="546"
+          height="406"
+          alt="Pixel art of a computer with a coffee mug and a plant"
+        />
+      </button>
+    </div>
+  </section>
+  <section class="wrap selected" id="projects">
+    <div class="bar">
+      <h2>Selected projects</h2>
+      <a class="more" href={base + "projects/"}>
+        All projects <ArrowRight size={18} />
+      </a>
+    </div>
+    <Projects featured />
+  </section>
+  <dialog aria-label="Interactive terminal">
+    <form method="dialog">
+      <button class="btn">
+        Close <X size={16} />
+      </button>
+    </form>
+    <Terminal client:visible />
+  </dialog>
 </BaseLayout>
+<script>
+  const dialog = document.querySelector("dialog")!;
+  dialog.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !event.defaultPrevented) {
+      event.preventDefault();
+      dialog.close();
+    }
+  });
+  document.querySelectorAll("[data-terminal]").forEach((button) => {
+    button.addEventListener("click", () => {
+      dialog.showModal();
+      dialog.querySelector("input")?.focus();
+    });
+  });
+</script>

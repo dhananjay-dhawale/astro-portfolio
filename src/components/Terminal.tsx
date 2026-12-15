@@ -119,7 +119,7 @@ const useCommandHandler = () => {
           '',
           '   🏆 LeetCode Guardian (2293) | CodeChef 5★ (2098)',
           '   📊 4000+ DSA problems solved | 404-day streak',
-          '   ♟️  Lichess 2200+ | Chess enthusiast',
+          '   ♟️  Chess enthusiast',
           '   🎓 B.Tech from VNIT Nagpur'
         );
         break;
@@ -219,14 +219,7 @@ const useCommandHandler = () => {
         );
         break;
 
-      case 'exit':
-      case 'quit':
-        responses.push(
-          '👋 Thanks for visiting!',
-          '   But you can\'t exit... this is a website!',
-          '   Feel free to close the tab though 😄'
-        );
-        break;
+
 
       case 'neofetch':
         responses.push(
@@ -295,12 +288,11 @@ const Terminal: React.FC = () => {
     }
   }, [history]);
 
-  // Focus management
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   useEffect(() => {
-    if (inputRef.current) {
-      inputRef.current.focus();
-    }
-  }, []);
+    if (ready) inputRef.current?.focus();
+  }, [ready]);
 
   // Calculate global WPM for all typing
   useEffect(() => {
@@ -583,6 +575,7 @@ const Terminal: React.FC = () => {
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (typingTest.active) {
       if (e.key === 'Escape') {
+        e.preventDefault();
         endTypingTest();
         setInput('');
       }
@@ -590,6 +583,11 @@ const Terminal: React.FC = () => {
     }
 
     if (e.key === 'Enter' && !isTyping) {
+      if (/^(exit|quit)$/i.test(input.trim())) {
+        setInput('');
+        e.currentTarget.closest('dialog')?.close();
+        return;
+      }
       executeCommand(input);
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
@@ -608,7 +606,7 @@ const Terminal: React.FC = () => {
         setHistoryIndex(-1);
         setInput('');
       }
-    } else if (e.key === 'Tab') {
+    } else if (e.key === 'Tab' && !e.shiftKey && input.trim()) {
       e.preventDefault();
       const commands = [
         'help', 'home', 'about', 'projects', 'connect', 'clear', 'sound', 'typing',
@@ -757,7 +755,8 @@ const Terminal: React.FC = () => {
             value={input}
             onChange={handleInputChange}
             onKeyDown={handleKeyDown}
-            disabled={isTyping}
+            aria-label="Terminal command"
+            disabled={!ready || isTyping}
             placeholder={typingTest.active ? "Start typing the sentence above..." : ""}
           />
         </div>

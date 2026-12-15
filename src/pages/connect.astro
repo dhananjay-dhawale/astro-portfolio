@@ -1,14 +1,278 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import Contact from '../components/Contact.tsx';
-import StarBackground from '../components/StarBackground.tsx';
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Links from "../components/Links";
+import { Send, Mail } from "lucide-react";
 ---
 
-<BaseLayout>
-  <div class="relative">
-    <StarBackground client:load />
-    <div class="relative z-10">
-      <Contact client:load />
+<BaseLayout page="Connect">
+  <section class="wrap studio">
+    <div class="stage">
+      <h1>
+        Let’s connect<span>.</span>
+      </h1>
+      <div id="workspace" aria-hidden="true">
+        <img src={import.meta.env.BASE_URL + "desk.svg"} alt="" />
+      </div>
+      <Links featured />
     </div>
-  </div>
+    <form action="https://formspree.io/f/xqaldqlj" method="POST">
+      <h2>
+        <Mail size={25} />
+        Send a message
+      </h2>
+      <label>
+        Your email
+        <input
+          type="email"
+          name="email"
+          autocomplete="email"
+          placeholder="you@example.com"
+          required
+        />
+      </label>
+      <label>
+        Message
+        <textarea
+          name="message"
+          rows="5"
+          placeholder="What’s on your mind?"
+          required
+        ></textarea>
+      </label>
+      <button class="btn primary">
+        <span>Send message</span>
+        <Send size={17} />
+      </button>
+      <p role="status"></p>
+    </form>
+    <Links />
+  </section>
 </BaseLayout>
+<script>
+  const form = document.querySelector<HTMLFormElement>(".studio form")!;
+  const email = form.querySelector("input")!;
+  const message = form.querySelector("textarea")!;
+  const button = form.querySelector("button")!;
+  const status = form.querySelector<HTMLElement>("[role=status]")!;
+  const workspace = document.querySelector<HTMLElement>("#workspace")!;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  let desk:
+    | ReturnType<(typeof import("../components/midnight"))["createDesk"]>
+    | undefined;
+  let state: "sleep" | "awake" | "sending" | "sent" | "error" = "sleep";
+  let profile: SVGSVGElement | null = null;
+  function update() {
+    desk?.display(state, profile);
+  }
+  async function setup() {
+    desk?.dispose();
+    desk = undefined;
+    if (reduced.matches) return;
+    try {
+      const { createDesk } = await import("../components/midnight");
+      if (!reduced.matches && !desk) {
+        desk = createDesk(workspace);
+        update();
+      }
+    } catch {
+      /* Keep the static desk if WebGL cannot start. */
+    }
+  }
+  setup();
+  reduced.addEventListener("change", setup);
+  document
+    .querySelectorAll<HTMLAnchorElement>("[data-profile]")
+    .forEach((link) => {
+      for (const event of ["mouseenter", "focus", "mouseleave", "blur"]) {
+        link.addEventListener(event, () => {
+          profile =
+            event === "focus" || event === "mouseenter"
+              ? link.querySelector("svg")
+              : null;
+          update();
+        });
+      }
+    });
+  function wake() {
+    if (state === "sending") return;
+    if (state === "sent" || state === "error") status.textContent = "";
+    state = "awake";
+    update();
+  }
+  email.addEventListener("focus", wake);
+  message.addEventListener("focus", wake);
+  message.addEventListener("input", () => {
+    desk?.type();
+    if (state !== "awake") wake();
+  });
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (button.disabled) return;
+    const data = new FormData(form);
+    state = "sending";
+    update();
+    button.disabled = email.readOnly = message.readOnly = true;
+    status.textContent = "Sending…";
+    try {
+      const response = await fetch(form.action, {
+        method: "POST",
+        body: data,
+        headers: { Accept: "application/json" },
+        signal: AbortSignal.timeout(20000),
+      });
+      if (!response.ok) throw new Error();
+      state = "sent";
+      form.reset();
+      status.textContent = "Message sent. Thanks for reaching out!";
+      desk?.send();
+    } catch {
+      state = "error";
+      status.textContent =
+        "Couldn’t confirm delivery. Your message is still here. Please try again.";
+    } finally {
+      button.disabled = email.readOnly = message.readOnly = false;
+      update();
+    }
+  });
+</script>
+<style is:global>
+  .studio {
+    display: grid;
+    grid-template-columns: 1.14fr 1fr;
+    gap: 44px 6%;
+    align-items: center;
+    padding: 62px 0 72px;
+  }
+  .studio h1 {
+    font-size: clamp(42px, 5.6vw, 76px);
+  }
+  .stage {
+    min-width: 0;
+  }
+  #workspace {
+    aspect-ratio: 1.39;
+    position: relative;
+    background: radial-gradient(ellipse, #6552fd28, transparent 70%);
+  }
+  #workspace img,
+  #workspace canvas {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    inset: 0;
+    object-fit: contain;
+  }
+  #workspace:has(canvas) img {
+    visibility: hidden;
+  }
+  .featured {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+  }
+  .featured svg {
+    font-size: 20px;
+  }
+  .studio form {
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    background: linear-gradient(130deg, #8e80ff0a, transparent), var(--surface);
+    padding: clamp(24px, 3vw, 40px);
+    box-shadow: 0 18px 70px #02052116;
+  }
+  .studio h2 {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    font-size: clamp(24px, 2vw, 30px);
+  }
+  .studio h2 svg {
+    color: var(--blue);
+  }
+  .studio label {
+    display: block;
+    margin: 22px 0;
+    font-weight: 600;
+    font-size: 15px;
+  }
+  .studio input,
+  .studio textarea {
+    width: 100%;
+    display: block;
+    margin-top: 9px;
+    padding: 13px 15px;
+    border-radius: 10px;
+    background: var(--bg);
+    border: 1px solid var(--edge);
+    font-weight: 400;
+    font-size: 16px;
+    resize: vertical;
+  }
+  .studio .primary {
+    width: 100%;
+  }
+  .studio button:disabled {
+    opacity: 0.65;
+  }
+  .studio [role="status"]:not(:empty) {
+    margin-top: 14px;
+    color: var(--muted);
+  }
+  .profiles {
+    grid-column: 1/-1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 26px;
+  }
+  .profiles details {
+    border-top: 1px solid var(--line);
+  }
+  .profiles summary {
+    padding: 20px 0;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .profiles summary::after {
+    content: "+";
+    font-size: 20px;
+    color: var(--blue);
+  }
+  .profiles [open] summary::after {
+    content: "−";
+  }
+  .profiles .actions {
+    margin: 0 0 18px;
+  }
+  @media (max-width: 800px) {
+    .studio {
+      grid-template-columns: 1fr;
+      max-width: 540px;
+      gap: 28px;
+      padding: 36px 0;
+    }
+    .studio h1 {
+      text-align: center;
+      font-size: clamp(40px, 10vw, 54px);
+    }
+    #workspace {
+      max-height: 295px;
+    }
+    .profiles {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+  }
+  @media (max-width: 370px) {
+    .studio form {
+      padding: 18px;
+    }
+    .featured .btn {
+      padding: 0 14px;
+    }
+    .studio h2 {
+      font-size: 21px;
+    }
+  }
+</style>
