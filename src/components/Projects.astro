@@ -54,7 +54,7 @@ const projects = [
 
 <div class="cards">
   {projects.slice(0, Astro.props.featured ? 3 : undefined).map((p) => (
-    <article>
+    <article id={p.name.toLowerCase().replaceAll(" ", "-")}>
       <div class="art" style={{ backgroundColor: p.color }}>
         {p.art ? (
           <img
