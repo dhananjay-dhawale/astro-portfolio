@@ -411,3 +411,48 @@ body:has(#steps:not([hidden])) h1 {
     margin: 0 0 10px;
   }
 }
+
+#collection > div {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+}
+#collection button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 1;
+  gap: 6px;
+  text-align: left;
+  font-weight: 600;
+}
+#collection button[aria-pressed="true"],
+#collection a {
+  color: var(--gold);
+}
+#collection span {
+  font: 13px monospace;
+  color: var(--gold);
+  text-align: right;
+}
+#collection a {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 44px;
+}
+#collection a:hover {
+  background: #edc48922;
+}
+.copy:has(#collection > div) h1 {
+  font-size: clamp(45px, 5.2vw, 92px);
+  margin: 16px 0;
+}
+@media (max-width: 1100px) {
+  #collection button {
+    font-size: 14px;
+  }
+  #collection span {
+    font-size: 12px;
+  }
+}

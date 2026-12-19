@@ -1427,291 +1427,498 @@ export function create(canvas) {
     glass.instanceColor.needsUpdate = true;
     glass.instanceMatrix.needsUpdate = true;
   }
-  const studio = group(),
-    stand = group(studio),
-    capsule = group(studio);
-  stand.position.set(-2.32, 0.025, 0.754);
-  stand.rotation.y = 0.28;
-  foot(stand);
-  cyl(stand, brass, 0.101, 1.01, 0, 0.978, 0);
-  for (let y of [0.59, 0.68, 1.242, 1.315])
-    cyl(stand, bright, 0.154, 0.052, 0, y, 0);
-  line(
-    stand,
-    gold,
-    [
-      [-0.828, 2.62, 0],
-      [-0.828, 1.81, 0],
-      [-0.66, 1.514, 0],
-      [0, 1.413, 0],
-      [0.66, 1.514, 0],
-      [0.828, 1.81, 0],
-      [0.828, 2.62, 0],
-    ],
-    0.068,
-  );
-  for (let side of [-1, 1]) {
-    rod(stand, bright, 0.105, [side * 0.61, 2.52, 0], [side * 0.956, 2.52, 0]);
-    rod(stand, steel, 0.151, [side * 0.841, 2.52, 0], [side * 0.938, 2.52, 0]);
-    for (let n = 0; n < 20; n++)
-      ball(
-        stand,
-        gold,
-        0.02,
-        side * 0.907,
-        2.52 + 0.15 * sin((n * pi) / 10),
-        0.15 * cos((n * pi) / 10),
-      );
+  // The three plinths carry personal ratings, not contest trophies awarded by the platforms.
+  const hall = group(),
+    cups = [],
+    volumes = [],
+    library = group();
+  const midnight = material(0x10131a, 0.38, 0.39),
+    claret = material(0x551827, 0.04, 0.69);
+  const petrol = material(0x093d3b, 0.11, 0.62),
+    lapis = material(0x162d51, 0.1, 0.62);
+  function round(g, m, y, r, t) {
+    hoop(g, m, r, t, 0, y, 0).rotation.x = pi / 2;
   }
-  batch(stand);
-  capsule.position.copy(stand.position);
-  capsule.position.y += 2.52;
-  capsule.rotation.order = "YXZ";
-  capsule.rotation.y = 0.28;
-  box(capsule, enamel, 1.24, 1.87, 0.798, 0, 0, 0, 0.358);
-  // A woven metal screen beneath curved, individually polished grille ribs.
-  for (let side of [-1, 1]) {
-    for (let j = -23; j <= 23; j++) {
-      const f = j / 23;
-      rod(
-        capsule,
-        steel,
-        0.006,
-        [f * 0.512, -0.658 + 0.07 * f * f, side * (0.404 - 0.08 * f ** 4)],
-        [f * 0.512, 0.658 - 0.07 * f * f, side * (0.404 - 0.08 * f ** 4)],
-      );
+  function star(g, x, y, z, r, m = bright) {
+    const pts = Array.from({ length: 10 }, (_, n) => {
+      let a = (n * pi) / 5,
+        k = n % 2 ? 0.44 : 1;
+      return [x - r * k * sin(a), y + r * k * cos(a)];
+    });
+    solid(g, m, pts, 0.026, 0.005).position.z += z;
+  }
+  const records = [
+    ["CODECHEF", "2098", "FIVE STARS", claret],
+    ["LEETCODE", "2293", "GUARDIAN", petrol],
+    ["CODEFORCES", "1617", "EXPERT", lapis],
+  ];
+  for (let [j, [name, score, rank, accent]] of records.entries()) {
+    const cup = group(hall),
+      base = group(cup),
+      core = group(cup);
+    cup.position.set((j - 1) * 2.68, 0.023, j === 1 ? 0.83 : -0.65);
+    cup.rotation.y = (1 - j) * 0.15;
+    cup.scale.setScalar(j === 1 ? 1.08 : 0.899);
+    cup.userData.award = j;
+    cups.push(cup);
+    for (let [y, w, h, d, m] of [
+      [0.066, 2.32, 0.124, 1.69, brass],
+      [0.139, 2.25, 0.067, 1.63, bright],
+      [0.505, 2.14, 0.697, 1.52, midnight],
+      [0.874, 2.23, 0.071, 1.63, gold],
+      [0.956, 2.17, 0.114, 1.54, walnut],
+    ]) {
+      box(base, m, w, h, d, 0, y, 0, 0.031);
     }
-    for (let j = -7; j <= 7; j++) {
-      const y = j * 0.107,
-        w = 0.638 - 0.108 * (j / 7) ** 6,
-        h = 0.422 - 0.051 * (j / 7) ** 6;
+    box(base, gold, 1.978, 0.587, 0.037, 0, 0.509, 0.775);
+    box(base, accent, 1.934, 0.548, 0.034, 0, 0.509, 0.801);
+    for (let x of [-0.89, 0.89])
+      for (let y of [0.305, 0.72]) screw(base, x, y, 0.831, x * y);
+    lettering(cup, name.split("").join(" "), 0, 0.67, 0.838, 1.52, 0.136);
+    lettering(cup, score, 0, 0.424, 0.838, 1.63, 0.419, "#fff0c4");
+    turned(core, gold, [
+      [0, 1],
+      [0.741, 1],
+      [0.747, 1.064],
+      [0.59, 1.127],
+      [0.48, 1.155],
+      [0.42, 1.216],
+      [0.323, 1.267],
+      [0.211, 1.428],
+      [0.165, 1.624],
+      [0.275, 1.77],
+      [0.455, 1.83],
+      [0.63, 1.98],
+      [0.75, 2.21],
+      [0.776, 2.53],
+      [0.805, 2.82],
+      [0.857, 2.96],
+      [0.887, 3.04],
+      [0.865, 3.093],
+      [0.815, 3.065],
+      [0.764, 2.93],
+      [0.71, 2.51],
+      [0.582, 2.18],
+      [0.38, 2.049],
+      [0, 1.986],
+    ]);
+    turned(core, accent, [
+      [0.744, 2.126],
+      [0.799, 2.323],
+      [0.825, 2.747],
+      [0.839, 2.831],
+    ]);
+    for (let [y, r, t] of [
+      [1.058, 0.712, 0.032],
+      [1.206, 0.438, 0.03],
+      [1.412, 0.22, 0.026],
+      [1.62, 0.184, 0.022],
+      [1.804, 0.397, 0.038],
+      [2.139, 0.749, 0.027],
+      [2.798, 0.841, 0.023],
+      [2.862, 0.85, 0.013],
+      [3.043, 0.869, 0.042],
+    ])
+      round(core, bright, y, r, t);
+    for (let n = 0; n < 40; n++) {
+      let a = (2 * pi * n) / 40;
       line(
-        capsule,
-        j % 7 ? gold : bright,
+        core,
+        n % 2 ? brass : bright,
         [
-          [-w, y, 0.005 * side],
-          [-w * 0.95, y, 0.53 * h * side],
-          [-0.71 * w, y, 0.924 * h * side],
-          [0, y, h * side],
-          [0.71 * w, y, 0.924 * h * side],
-          [0.95 * w, y, 0.53 * h * side],
-          [w, y, 0.005 * side],
+          [0.318 * cos(a), 1.813, 0.318 * sin(a)],
+          [0.607 * cos(a), 1.983, 0.607 * sin(a)],
+          [0.735 * cos(a), 2.14, 0.735 * sin(a)],
         ],
-        0.032,
+        0.019,
       );
+      ball(core, bright, 0.021, 0.846 * sin(a), 2.924, 0.846 * cos(a));
     }
-    for (let j = -4; j <= 4; j++) {
-      let x = 0.108 * j;
+    for (let s of [-1, 1]) {
       line(
-        capsule,
+        core,
         gold,
         [
-          [x, 0.752 * side, -0.325],
-          [x, 0.9 * side, -0.206],
-          [x, 0.944 * side, 0],
-          [x, 0.9 * side, 0.206],
-          [x, 0.752 * side, 0.325],
+          [s * 0.827, 2.825, 0],
+          [s * 1.134, 2.958, 0],
+          [s * 1.285, 2.733, 0],
+          [s * 1.121, 2.35, 0],
+          [s * 0.713, 2.115, 0],
         ],
-        0.027,
+        0.073,
       );
-    }
-    box(capsule, bright, 0.109, 1.625, 0.047, 0, 0, 0.447 * side, 0.02);
-    box(capsule, gold, 0.051, 1.55, 0.116, side * 0.64, 0, 0, 0.02);
-  }
-  axle(capsule, bright, 0, -0.18, 0.491, 0.213, 0.042);
-  axle(capsule, ink, 0, -0.18, 0.515, 0.186, 0.016);
-  hoop(capsule, bright, 0.158, 0.009, 0, -0.18, 0.53);
-  for (let j = -2; j <= 2; j++)
-    box(
-      capsule,
-      bright,
-      0.019,
-      0.196 - 0.051 * Math.abs(j),
-      0.015,
-      j * 0.044,
-      -0.18,
-      0.538,
-    );
-  batch(capsule);
-  const deck = group(studio),
-    housing = group(deck),
-    reels = [],
-    needles = [],
-    bars = [];
-  deck.position.set(1.391, 0.035, -0.45);
-  deck.rotation.y = -0.116;
-  box(housing, walnut, 4.48, 3.4, 1.06, 0, 1.724, 0, 0.123);
-  box(housing, brass, 4.27, 3.276, 0.151, 0, 1.719, 0.506, 0.065);
-  box(housing, face, 4.205, 3.21, 0.114, 0, 1.72, 0.572);
-  for (let s of [-1, 1]) {
-    const x = 1.01 * s;
-    for (let y of [0.234, 3.196]) screw(housing, s * 1.996, y, 0.653, y * s);
-    axle(housing, enamel, x, 2.252, 0.693, 0.932, 0.12);
-    hoop(housing, brass, 0.93, 0.018, x, 2.252, 0.761);
-    const reel = group(deck);
-    reel.position.set(x, 2.252, 0.845);
-    axle(reel, edge, 0, 0, -0.031, s < 0 ? 0.758 : 0.582, 0.121);
-    for (let n = 0; n < 15; n++)
-      hoop(
-        reel,
-        steel,
-        (s < 0 ? 0.585 : 0.418) + n * 0.011,
-        0.004,
-        0,
-        0,
-        0.033,
-      );
-    hoop(reel, bright, 0.861, 0.025, 0, 0, 0.082);
-    hoop(reel, gold, 0.81, 0.046, 0, 0, 0.082);
-    axle(reel, gold, 0, 0, 0.074, 0.285, 0.07);
-    axle(reel, steel, 0, 0, 0.122, 0.229, 0.065);
-    axle(reel, bright, 0, 0, 0.176, 0.093, 0.08);
-    for (let n = 0; n < 3; n++) {
-      const rot = (n * 2 * pi) / 3;
-      const blade = solid(
-        reel,
-        brass,
+      line(
+        core,
+        bright,
         [
-          [-0.116, 0.169],
-          [-0.196, 0.8],
-          [0.156, 0.8],
-          [0.099, 0.171],
+          [s * 0.79, 2.237, 0.027],
+          [s * 1.01, 2.397, 0.03],
+          [s * 1.072, 2.61, 0.032],
+          [s * 0.994, 2.658, 0.031],
         ],
-        0.033,
-        0.022,
+        0.025,
       );
-      blade.position.z += 0.079;
-      blade.rotation.z = rot;
-      ball(reel, enamel, 0.041, -0.154 * sin(rot), 0.154 * cos(rot), 0.149);
-      for (let side of [-1, 1])
-        rod(
-          reel,
-          bright,
-          0.011,
-          [
-            -0.223 * sin(rot) + 0.068 * side * cos(rot),
-            0.223 * cos(rot) + 0.068 * side * sin(rot),
-            0.122,
-          ],
-          [
-            -0.769 * sin(rot) + 0.128 * side * cos(rot),
-            0.769 * cos(rot) + 0.128 * side * sin(rot),
-            0.122,
-          ],
+      for (let k = 0; k < 7; k++) {
+        let u = k / 6,
+          x = s * (0.204 + 0.48 * sin(u * 1.46)),
+          y = 2.036 + 0.616 * u;
+        ball(core, bright, 0.058, x, y, 0.84 - 0.342 * u).scale.set(
+          0.94,
+          1.71,
+          0.45,
         );
+        core.children.at(-1).rotation.z = -s * (1.17 - u * 0.83);
+      }
     }
-    batch(reel);
-    reels.push(reel);
-    axle(housing, gold, 0.413 * s, 1.52, 0.79, 0.119, 0.165);
-    axle(housing, enamel, 0.413 * s, 1.52, 0.885, 0.071, 0.038);
-    dialKnob(housing, s * 1.713, 0.541, 0.709, 0.262);
-    for (let j = 0; j <= 16; j++) {
-      const a = (j - 8) * 0.155;
-      box(
-        housing,
-        ivory,
-        0.012,
-        j % 4 ? 0.042 : 0.09,
-        0.012,
-        s * 1.713 + 0.339 * sin(a),
-        0.541 + 0.339 * cos(a),
-        0.649,
-      ).rotation.z = -a;
-    }
-    const mx = s * 1.419;
-    box(housing, brass, 0.917, 0.392, 0.055, mx, 1.111, 0.664, 0.019);
-    box(housing, amber, 0.856, 0.328, 0.037, mx, 1.111, 0.693, 0.029);
-    for (let j = -10; j <= 10; j++) {
-      const a = j * 0.083;
-      box(
-        housing,
-        j < 6 ? ink : red,
-        0.014,
-        j % 5 ? 0.043 : 0.086,
+    axle(core, gold, 0, 2.403, 0.836, 0.423, 0.116);
+    axle(core, midnight, 0, 2.403, 0.898, 0.379, 0.024);
+    hoop(core, bright, 0.386, 0.016, 0, 2.403, 0.919);
+    if (j === 0)
+      for (let n = 0; n < 5; n++)
+        star(
+          core,
+          0.191 * sin((n * 2 * pi) / 5),
+          2.403 + 0.191 * cos((n * 2 * pi) / 5),
+          0.939,
+          0.086,
+        );
+    if (j === 1) {
+      solid(
+        core,
+        bright,
+        [
+          [-0.21, 2.56],
+          [0, 2.655],
+          [0.21, 2.56],
+          [0.173, 2.328],
+          [0, 2.153],
+          [-0.173, 2.328],
+        ],
+        0.043,
         0.01,
-        mx + 0.453 * sin(a),
-        0.789 + 0.452 * cos(a),
-        0.72,
-      ).rotation.z = -a;
+      ).position.z += 0.943;
+      line(
+        core,
+        petrol,
+        [
+          [-0.104, 2.423, 0.976],
+          [-0.019, 2.331, 0.976],
+          [0.122, 2.53, 0.976],
+        ],
+        0.026,
+      );
     }
-    const n = group(deck);
-    n.position.set(mx, 0.964, 0.728);
-    box(n, ink, 0.021, 0.272, 0.018, 0, 0.136, 0);
-    needles.push(n);
-    axle(housing, steel, mx, 0.957, 0.738, 0.039, 0.021);
+    if (j === 2)
+      for (let k = -1; k <= 1; k++)
+        box(
+          core,
+          bright,
+          0.097,
+          0.345 + 0.158 * k,
+          0.052,
+          k * 0.145,
+          2.385 + 0.079 * k,
+          0.944,
+          0.01,
+        );
+    lettering(cup, rank.split("").join(" "), 0, 1.274, 0.659, 1.26, 0.167);
+    box(core, midnight, 1.416, 0.197, 0.044, 0, 1.277, 0.627);
+    box(core, brass, 1.46, 0.235, 0.026, 0, 1.277, 0.59);
+    batch(base);
+    batch(core);
+  }
+  function celebrate(t) {
+    cups.forEach((g, i) => {
+      const s = smooth((t - 0.16 * Math.abs(i - 1)) / 0.9);
+      g.rotation.y =
+        (1 - i) * 0.15 + 0.056 * sin((t * pi) / 3 + i) + 0.45 * (1 - s);
+    });
+  }
+  // Three hand-bound volumes and a working typewriter carriage.
+  const bindings = [
+    ["I", "FROM NEWBIE", "TO EXPERT", claret, 3.46],
+    ["II", "404", "DAYS", petrol, 3.13],
+    ["III", "THE", "OFFER", lapis, 3.34],
+  ];
+  function bind(parent, i, mini = false) {
+    const [n, top, bot, coat, h] = bindings[i],
+      b = group(parent),
+      body = group(b);
+    box(body, ivory, 0.678, h - 0.116, 1.524, 0, h / 2, -0.068, 0.029);
+    box(body, coat, 0.766, h, 0.169, 0, h / 2, 0.738);
+    for (let x of [-0.369, 0.369])
+      box(body, coat, 0.065, h, 1.652, x, h / 2, -0.023, 0.025);
+    for (let y of [
+      0.123,
+      0.236,
+      0.58,
+      h - 0.229,
+      h - 0.124,
+      h - 0.864,
+      h - 1.907,
+    ]) {
+      box(body, gold, 0.731, 0.031, 0.019, 0, y, 0.823);
+      box(body, bright, 0.69, 0.011, 0.012, 0, y + 0.061, 0.823);
+    }
+    for (let x of [-0.32, 0.32])
+      box(body, brass, 0.014, h - 0.536, 0.016, x, h / 2, 0.821);
+    if (!mini) {
+      for (let k = 0; k < 19; k++)
+        box(
+          body,
+          brass,
+          0.64,
+          0.008,
+          0.029,
+          0,
+          0.117 + (k * (h - 0.227)) / 19,
+          -0.826,
+        );
+      for (let s of [-1, 1])
+        for (let y of [0.23, h - 0.23])
+          box(body, brass, 0.01, 0.016, 1.541, 0.406 * s, y, 0);
+      lettering(
+        b,
+        top,
+        0,
+        h - 1.226,
+        0.842,
+        0.586,
+        top.length > 5 ? 0.179 : 0.255,
+      );
+      lettering(b, bot, 0, h - 1.561, 0.842, 0.55, 0.2);
+      lettering(b, n, 0, 0.395, 0.842, 0.46, 0.194);
+    }
+    hoop(body, bright, 0.178, 0.013, 0, h - 0.527, 0.834);
+    star(body, 0, h - 0.527, 0.837, 0.117);
+    batch(body);
+    return b;
+  }
+  for (let i = 0; i < 3; i++) {
+    let b = bind(library, i);
+    b.position.set(1.517 + 0.869 * i, 0.021, 0.026);
+    b.userData.book = i;
+    volumes.push(b);
+  }
+  const machine = group(library),
+    frame = group(machine),
+    carriage = group(machine),
+    roller = group(carriage);
+  machine.position.set(-1.356, 0.026, 0.17);
+  machine.rotation.y = 0.115;
+  box(frame, enamel, 4.1, 0.324, 2.803, 0, 0.243, 0, 0.105);
+  box(frame, gold, 4.114, 0.045, 2.803, 0, 0.213, 0, 0.018);
+  box(frame, walnut, 3.87, 0.713, 1.27, 0, 0.702, -0.725, 0.108);
+  box(frame, midnight, 3.98, 0.859, 1.152, 0, 0.769, -0.564, 0.137);
+  for (let s of [-1, 1]) {
+    for (let z of [-1.135, 1.135])
+      cyl(frame, steel, 0.144, 0.116, 1.72 * s, 0.072, z);
+    box(
+      frame,
+      midnight,
+      0.256,
+      0.473,
+      2.63,
+      1.903 * s,
+      0.526,
+      -0.032,
+      0.095,
+    ).rotation.x = 0.194;
+    box(
+      frame,
+      gold,
+      0.069,
+      0.039,
+      2.563,
+      1.91 * s,
+      0.77,
+      -0.032,
+      0.018,
+    ).rotation.x = 0.194;
+    cyl(frame, gold, 0.393, 0.09, 1.291 * s, 1.201, -0.521);
+    cyl(frame, ink, 0.363, 0.115, 1.291 * s, 1.255, -0.521);
+    cyl(frame, bright, 0.091, 0.14, 1.291 * s, 1.299, -0.521);
+    for (let j = 0; j < 6; j++)
+      cyl(
+        frame,
+        brass,
+        0.048,
+        0.018,
+        1.29 * s + 0.24 * cos((j * pi) / 3),
+        1.319,
+        -0.521 + 0.24 * sin((j * pi) / 3),
+      );
+    line(
+      frame,
+      bright,
+      [
+        [s * 1.58, 0.981, -0.784],
+        [s * 1.744, 1.42, -0.835],
+        [s * 1.782, 1.625, -0.83],
+      ],
+      0.066,
+    );
+  }
+  const keys = [];
+  for (const [r, row] of [
+    "1234567890",
+    "QWERTYUIOP",
+    "ASDFGHJKL",
+    "ZXCVBNM",
+  ].entries()) {
+    for (let k = 0; k < row.length; k++) {
+      let x = (k - (row.length - 1) / 2) * 0.343,
+        y = 1.039 - 0.116 * r,
+        z = 0.135 + 0.302 * r;
+      rod(frame, brass, 0.033, [x, 0.36, z - 0.075], [x, y, z]);
+      let key = group(machine);
+      key.position.set(x, y, z);
+      key.rotation.x = 0.32;
+      cyl(key, bright, 0.137, 0.073, 0, 0, 0);
+      cyl(key, ink, 0.116, 0.022, 0, 0.041, 0);
+      const mark = lettering(key, row[k], 0, 0.054, 0, 0.177, 0.144, "#ffdfaa");
+      mark.rotation.x = -pi / 2;
+      keys.push({ key, y });
+    }
+  }
+  box(frame, gold, 2.2, 0.126, 0.205, 0, 0.554, 1.309, 0.052);
+  box(frame, ink, 2.135, 0.105, 0.194, 0, 0.584, 1.308, 0.042);
+  for (let j = 0; j < 31; j++) {
+    let a = (j - 15) * 0.089;
+    rod(
+      frame,
+      j % 4 === 0 ? bright : steel,
+      0.022,
+      [0.963 * sin(a), 1.22, -0.865 + 0.789 * cos(a)],
+      [0.181 * sin(a), 1.569, -0.873 + 0.126 * cos(a)],
+    );
+  }
+  box(frame, gold, 2.04, 0.255, 0.05, 0, 0.237, 1.406, 0.025);
+  box(frame, ink, 1.966, 0.194, 0.042, 0, 0.237, 1.438);
+  lettering(machine, "D H A N A N J A Y", 0, 0.234, 1.464, 1.75, 0.174);
+  rod(roller, enamel, 0.207, [-1.764, 1.582, -0.883], [1.764, 1.582, -0.883]);
+  rod(roller, chrome, 0.031, [-1.83, 1.694, -0.666], [1.83, 1.694, -0.666]);
+  for (let i = -1; i <= 1; i += 2) {
+    rod(
+      roller,
+      bright,
+      0.071,
+      [1.694 * i, 1.582, -0.883],
+      [2.084 * i, 1.582, -0.883],
+    );
+    rod(
+      roller,
+      gold,
+      0.173,
+      [1.822 * i, 1.582, -0.883],
+      [2.03 * i, 1.582, -0.883],
+    );
+    for (let n = 0; n < 14; n++)
+      rod(
+        roller,
+        steel,
+        0.016,
+        [
+          i * 1.825,
+          1.582 + 0.178 * sin((n * pi) / 7),
+          -0.883 + 0.178 * cos((n * pi) / 7),
+        ],
+        [
+          i * 2.027,
+          1.582 + 0.178 * sin((n * pi) / 7),
+          -0.883 + 0.178 * cos((n * pi) / 7),
+        ],
+      );
   }
   line(
-    housing,
-    edge,
+    roller,
+    chrome,
     [
-      [-0.65, 1.585, 0.815],
-      [-0.417, 1.413, 0.815],
-      [0, 1.409, 0.815],
-      [0.413, 1.412, 0.815],
-      [0.814, 1.715, 0.815],
+      [-1.79, 1.446, -0.943],
+      [-2.044, 1.842, -0.761],
+      [-2.058, 1.934, -0.26],
     ],
-    0.013,
+    0.043,
   );
-  box(housing, brass, 2.585, 0.652, 0.053, 0, 0.555, 0.649, 0.06);
-  box(housing, matrix, 2.517, 0.596, 0.058, 0, 0.555, 0.672);
-  const playMark = solid(
-    housing,
-    amber,
-    [
-      [-1.139, 0.45],
-      [-1.139, 0.66],
-      [-0.965, 0.555],
-    ],
-    0.014,
-    0.006,
+  ball(roller, walnut, 0.109, -2.058, 1.934, -0.26);
+  const paper = group(carriage);
+  paper.position.set(0, 1.685, -0.783);
+  paper.rotation.x = -0.137;
+  box(paper, pearl, 2.99, 2.014, 0.016, 0, 0.948, 0);
+  lettering(
+    paper,
+    "N O T E S   /   2 0 2 3",
+    0,
+    1.673,
+    0.015,
+    2,
+    0.117,
+    "#97562b",
   );
-  playMark.position.z += 0.716;
-  for (let i = 0; i < 44; i++)
-    bars.push(
-      box(deck, amber, 0.027, 1, 0.022, -0.871 + i * 0.046, 0.555, 0.717),
+  lettering(
+    paper,
+    "From Newbie to Expert",
+    0,
+    1.366,
+    0.015,
+    2.55,
+    0.264,
+    "#261911",
+  );
+  box(paper, brass, 2.43, 0.012, 0.007, 0, 1.156, 0.019);
+  const inkLines = [];
+  for (let i = 0; i < 5; i++) {
+    const w = [2.304, 2.149, 2.377, 1.857, 1.327][i];
+    inkLines.push([
+      box(paper, edge, w, 0.023, 0.014, 0, 0.96 - 0.151 * i, 0.019),
+      w,
+    ]);
+  }
+  batch(frame);
+  batch(roller);
+  const stylus = group(library);
+  rod(stylus, enamel, 0.077, [-1.13, 0, 0], [0.86, 0, 0]);
+  for (let x of [-1.11, -0.399, -0.337, 0.77, 0.853])
+    rod(stylus, bright, 0.086, [x, 0, 0], [x + 0.033, 0, 0]);
+  mesh(
+    stylus,
+    new T.ConeGeometry(0.084, 0.391, 20),
+    gold,
+    1.071,
+    0,
+    0,
+  ).rotation.z = -pi / 2;
+  rod(stylus, bright, 0.013, [-1.073, 0.084, 0], [-0.551, 0.084, 0]);
+  stylus.position.set(2.06, 0.113, 1.874);
+  stylus.rotation.y = 0.46;
+  function writeScene(t, chosen) {
+    const u = t % 6,
+      phase = u * 7;
+    carriage.position.x =
+      0.167 - 0.309 * (phase % 1) * 0.16 - 0.12 * sin((u * pi) / 3);
+    paper.position.y = 1.69 + 0.124 * (1 - cos((u * pi) / 3));
+    keys.forEach(
+      ({ key, y }, i) =>
+        (key.position.y =
+          y -
+          (i === (Math.floor(phase) * 13) % keys.length
+            ? 0.092 * sin(pi * (phase % 1))
+            : 0)),
     );
-  const playHead = box(deck, meterGreen, 0.016, 0.493, 0.02, 0, 0.555, 0.743);
-  box(housing, face, 1.78, 0.356, 0.039, 0, 1.118, 0.652);
-  lettering(deck, "V O I C E   /   D M", 0, 1.117, 0.696, 1.242, 0.159);
-  axle(housing, gold, 0, 1.914, 0.68, 0.094, 0.093);
-  ball(housing, ruby, 0.065, 0, 1.914, 0.734);
-  batch(housing);
-  const lead = group(studio);
-  line(
-    lead,
-    ink,
-    [
-      [-2.47, 1.684, 0.417],
-      [-2.81, 0.914, 0.185],
-      [-2.66, 0.11, -0.536],
-      [-1.35, 0.061, -0.48],
-      [-1.051, 0.059, 1.142],
-      [-0.14, 0.059, 1.863],
-      [0.116, 0.061, 0.518],
-      [0.242, 0.27, 0.199],
-    ],
-    0.039,
-  );
-  function recording(t) {
-    const phase = t % 6;
-    capsule.rotation.x = -0.137 + 0.044 * sin(t * 1.0472);
-    reels[0].rotation.z = (t * 2 * pi) / 6;
-    reels[1].rotation.z = (t * 4 * pi) / 9;
-    ruby.emissiveIntensity = 1.22 + 0.55 * sin(t * 4.18879);
-    needles.forEach(
-      (n, i) =>
-        (n.rotation.z =
-          0.473 * sin(i + 13 * t) * cos(3 * t) + 0.29 * sin(7 * t + 0.343 * i)),
-    );
-    playHead.position.x = -0.893 + (phase / 6) * 2.042;
-    bars.forEach((o, i) => {
-      const x = i / 43;
-      o.scale.y =
-        0.04 +
-        0.388 *
-          Math.abs(sin(i * 1.863) * cos(i * 0.41)) *
-          (0.86 + 0.14 * cos(t * 6.28 + i));
-      o.material = x < phase / 6 ? meterGreen : amber;
+    inkLines.forEach(([p, w], i) => {
+      let f = Math.max(0.001, Math.min(1, u * 1.4 - i + 0.2));
+      p.scale.x = f;
+      p.position.x = -1.16 + (f * w) / 2;
+    });
+    volumes.forEach((g, i) => {
+      let q =
+        chosen === undefined
+          ? (1 + cos((u / 3 - (i * 2) / 3) * pi)) ** 5 / 32
+          : chosen === i
+            ? 1
+            : 0;
+      g.position.z = 0.05 + 0.538 * q;
+      g.rotation.x = -0.06 * q;
     });
   }
   const dust = group(),
@@ -2021,20 +2228,21 @@ export function create(canvas) {
   }
   batch(friends);
   const props = group(),
-    mic = group(props),
+    books = group(props),
     fashion = group(props),
     wheel = group(props),
     rook = group(props);
-  for (let g of [mic, fashion, wheel, rook]) {
+  for (let g of [books, fashion, wheel, rook]) {
     const f = group(g);
     foot(f);
     f.scale.set(0.65, 0.55, 0.65);
     cyl(g, ink, 0.37, 0.09, 0, 0.17, 0);
   }
-  cyl(mic, gold, 0.06, 0.65, 0, 0.52, 0);
-  mesh(mic, new T.CapsuleGeometry(0.29, 0.55, 8, 18), ink, 0, 1.15, 0);
-  for (let j = 0; j < 8; j++)
-    hoop(mic, bright, 0.293, 0.02, 0, 0.88 + j * 0.08, 0).rotation.x = pi / 2;
+  for (let i = 0; i < 3; i++) {
+    const b = bind(books, i, true);
+    b.scale.setScalar(0.413);
+    b.position.set((i - 1) * 0.342, 0.288, 0);
+  }
   solid(
     fashion,
     ivory,
@@ -2111,17 +2319,6 @@ export function create(canvas) {
     }
   for (let side of [-1, 1]) {
     line(
-      mic,
-      gold,
-      [
-        [0, 0.44, 0],
-        [side * 0.345, 0.62, 0],
-        [side * 0.38, 1.16, 0],
-      ],
-      0.042,
-    );
-    ball(mic, bright, 0.075, side * 0.38, 1.16, 0);
-    line(
       fashion,
       gold,
       [
@@ -2157,9 +2354,9 @@ export function create(canvas) {
     );
   ball(wheel, gold, 0.128, 0, 0.91, 0);
 
-  const tokens = [knight, fashion, mic, rook, wheel];
+  const tokens = [knight, fashion, books, rook, wheel];
   for (let [i, g] of tokens.entries()) {
-    g.userData.pick = i + 1;
+    g.userData.pick = [7, 2, 3, 1, 5][i];
     if (i) batch(g);
   }
   // A horological tour register surrounds the playable eight-by-eight board.
@@ -2555,7 +2752,7 @@ export function create(canvas) {
     tourActive.value = Number(instrument.visible);
     floorLight.value = instrument.visible
       ? 0.242
-      : analytics.visible || studio.visible
+      : analytics.visible || library.visible || hall.visible
         ? 0.184
         : outfits.visible
           ? 0.185
@@ -2573,14 +2770,18 @@ export function create(canvas) {
       centers.forEach((c, i) =>
         c.set(i < 2 ? (i ? 1 : -1) * (bike.visible ? 1.92 : 3.82) : 88, 0),
       );
-    if (studio.visible || analytics.visible) {
+    if (library.visible || analytics.visible) {
       centers.forEach((c, i) =>
         c.set(
-          i ? 80 : studio.visible ? -2.32 : -2.022,
-          studio.visible ? 0.754 : 0.891,
+          i ? 80 : library.visible ? -2.32 : -2.022,
+          library.visible ? 0.754 : 0.891,
         ),
       );
     }
+    if (hall.visible)
+      centers.forEach((c, i) =>
+        c.set(i < 3 ? cups[i].position.x : 80, i < 3 ? cups[i].position.z : 80),
+      );
     if (instrument.visible)
       centers.forEach((c, i) =>
         c.set(i ? 88 : knight.position.x, i ? 88 : knight.position.z),
@@ -2593,7 +2794,8 @@ export function create(canvas) {
         g !== knight &&
         g !== bike &&
         g !== outfits &&
-        g !== studio &&
+        g !== library &&
+        g !== hall &&
         g !== analytics,
     );
     hidden.forEach((g) => (g.visible = false));
@@ -2693,6 +2895,13 @@ export function create(canvas) {
   }
   function pick(x, y) {
     ray.setFromCamera(new T.Vector2(x, y), camera);
+    if (library.visible || hall.visible) {
+      let obj = ray.intersectObjects(library.visible ? volumes : cups)[0]
+        ?.object;
+      while (obj && obj.userData.book == null && obj.userData.award == null)
+        obj = obj.parent;
+      return obj?.userData.book ?? obj?.userData.award;
+    }
     let o = ray.intersectObjects(tokens)[0]?.object;
     while (o && !o.userData.pick) o = o.parent;
     return o?.userData.pick;
@@ -2713,9 +2922,11 @@ export function create(canvas) {
     ride.visible = mode === 5;
     bike.visible = mode === 6;
     if (bike.visible) cycle(t);
-    studio.visible = mode === 3;
+    library.visible = mode === 3;
     analytics.visible = mode === 1;
-    if (studio.visible) recording(t);
+    if (library.visible) writeScene(t, shot?.[9]);
+    hall.visible = mode === 7;
+    if (hall.visible) celebrate(t);
     if (analytics.visible) analyze(t);
     outfits.visible = mode === 2;
     tokens.forEach((g, i) => {
@@ -2851,12 +3062,18 @@ export function create(canvas) {
     spot.intensity = mode === 2 ? 22 : mode === 6 ? 41 : 103;
     spot.position.z = mode === 2 || mode === 6 ? 2.15 : -2.8;
     spot.target.position.y = mode === 2 || mode === 6 ? 2 : 0;
-    if (analytics.visible || studio.visible) {
+    if (analytics.visible || library.visible || hall.visible) {
       spot.position.set(-1.8 + 1.5 * sin((t * pi) / 3), 5, 2.37);
       spot.target.position.y = 2.11;
       spot.intensity = 26;
       scene.environmentIntensity = 0.566;
       sun.intensity = 1.28;
+    }
+    if (hall.visible || library.visible) {
+      sun.intensity = 1.72;
+      scene.environmentIntensity = 0.74;
+      spot.intensity = hall.visible ? 32 : 16;
+      spot.position.x = 2.2 * sin(0.92 * t);
     }
     if (show) {
       scene.environmentIntensity = 0.64;
@@ -2918,6 +3135,11 @@ export function create(canvas) {
         )
         .add(aim);
     }
+    if (!shot && (hall.visible || library.visible)) {
+      const d = 12.35 * zoom * Math.max(1, 1.23 / camera.aspect);
+      camera.position.set(sin(yaw + 0.15) * d, 3.16, cos(yaw + 0.15) * d);
+      aim.set(0, 1.79, 0);
+    }
     if (!shot && camera.fov !== 33) {
       camera.fov = 33;
       camera.updateProjectionMatrix();
@@ -2942,7 +3164,8 @@ export function create(canvas) {
       show ||
         (home && open > 0.55) ||
         analytics.visible ||
-        studio.visible ||
+        hall.visible ||
+        library.visible ||
         bike.visible ||
         outfits.visible,
       aim,

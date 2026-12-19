@@ -9,7 +9,7 @@ const title =
   (page === "Home" ? "" : page + " · ") +
   "Dhananjay Dhawale | Software Engineer";
 const description =
-  "Software engineer at BNY in Pune. Explore my work on backend systems, AI tools, chess analytics and more.";
+  "Software engineer at BNY in Pune. Explore my competitive programming record, essays on Medium and software projects.";
 const url = new URL(Astro.url.pathname, Astro.site);
 ---
 
@@ -44,7 +44,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
     <header>
       <div class="wrap bar">
         <a href={base} class="brand">
-          <img src={base + "favicon.svg"} width="34" height="30" alt="" />
+          <img src={base + (page==="Home"?"knight.svg":"favicon.svg")} width="34" height="30" alt="" />
           Dhananjay
         </a>
         <nav aria-label="Main">

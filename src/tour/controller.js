@@ -7,12 +7,12 @@ const chapters = [
     "home",
     "Pune, India　 /　 Software engineer",
     "The Knight’s <em>Tour</em>",
-    "I’m Dhananjay. I build software at BNY, play chess and ride bikes. My side projects usually start with a small annoyance.",
-    "Pick a piece or a chapter. Drag to turn the board.",
+    "I’m Dhananjay, a software engineer at BNY. I’ve solved 4,000+ problems and competed in 325+ live contests in two years.",
+    "Choose the knight for my contest record or the book for my essays. Drag to rotate.",
   ],
   [
     "chess",
-    "01　 /　 The knight",
+    "03　 /　 The rook",
     "Chess <em>Analytics</em>",
     "I wanted a GitHub contribution graph for my chess games. I play on Chess.com and Lichess, so I built one calendar for both.",
     "Spring Boot handles imports in the background. React shows the games by day. The clock shows sample activity across 32 weeks.",
@@ -20,22 +20,21 @@ const chapters = [
   ],
   [
     "wear",
-    "02　 /　 The shirt",
+    "04　 /　 The shirt",
     "Wear<em>folio</em>",
     "I wanted to decide what to wear without digging through my entire closet. So I digitized it.",
     "The app removes photo backgrounds on the phone and saves everything offline with SQLite. The jackets here are an imagined collection.",
   ],
   [
-    "voice",
-    "03　 /　 The microphone",
-    "Twitter <em>Voice Notes</em>",
-    "I was already on my laptop. Why pick up my phone just to send a voice note in a Twitter DM?",
-    "My Chrome extension records the message and draws its waveform on a canvas to create a shareable video. The recorder here plays a silent visual loop.",
-    "twitter-voice-note-extension",
+    "writing",
+    "02　 /　 Writing on Medium",
+    "The writing <em>desk</em>",
+    "About 400 people follow me on Medium. These are three stories from my contest days and my first steps into software engineering.",
+    "Select a book for a preview. The arrows open the essays on Medium.",
   ],
   [
     "tour",
-    "04　 /　 Competitive programming",
+    "01　 /　 Competitive programming",
     "64 <em>squares</em>",
     "Visit every square exactly once. The numbers show how many moves each destination leaves open. The knight tries the lowest count first.",
     "LeetCode Guardian　·　CodeChef 5 stars　·　Codeforces Expert",
@@ -48,7 +47,98 @@ const chapters = [
     "I was president of Cyclists of VNIT. One ride I still remember took us to Dragon Palace in Nagpur and back. We rode 50 km and played games together.",
     "A brass-trimmed road bike inspired by the ride. Try the drivetrain close-up.",
   ],
+  null,
+  [
+    "compete",
+    "01　 /　 Competitive programming",
+    "Contest <em>record</em>",
+    "I started practicing on LeetCode because I wanted the Knight badge. I made it to Guardian.",
+    "4,000+ problems solved · 325+ live contests in two years. I also ranked first at my institute on GeeksforGeeks and 18th on HackerRank.",
+  ],
 ];
+const collections = {
+  7: [
+    [
+      "CodeChef",
+      "5★ · 2098",
+      "I placed in the global top 50 three times in CodeChef Starters.",
+      "https://www.codechef.com/users/piudpie",
+    ],
+    [
+      "LeetCode",
+      "Guardian · 2293",
+      "Top 0.7% worldwide. I kept a 404-day streak and placed in India’s top 100 in 10+ contests.",
+      "https://leetcode.com/u/piudpie/",
+    ],
+    [
+      "Codeforces",
+      "Expert · 1617",
+      "I placed 394th worldwide in Codeforces Round 855. I wrote about the six months it took me to reach Expert.",
+      "https://codeforces.com/profile/djay24",
+    ],
+  ],
+  3: [
+    [
+      "I　 From Newbie to Expert",
+      "Codeforces",
+      "I spent 18 months at Newbie. Here’s what changed when I started going back to the problems I couldn’t solve during contests.",
+      "https://medium.com/@dhananjaydhawale9/how-did-i-become-an-expert-on-codeforces-in-just-six-months-oct-2022-apr-2023-after-being-54f52039aa44",
+    ],
+    [
+      "II　 404 Days",
+      "LeetCode",
+      "My mentor had a Knight badge. I wanted one too. That small goal turned into a 404-day LeetCode streak.",
+      "https://medium.com/@dhananjaydhawale9/reflecting-on-my-dsa-journey-how-leetcode-enhanced-my-problem-solving-skills-and-helped-me-in-e19c0b4be98",
+    ],
+    [
+      "III　 The Offer",
+      "BNY Mellon",
+      "I missed the fourth problem in the assessment. I solved it afterwards, and it came up again in my interview.",
+      "https://medium.com/@dhananjaydhawale9/how-did-i-crack-a-sde-offer-from-b0741b35c174",
+    ],
+  ],
+};
+let chosen, tracking;
+function inspect(index) {
+  chosen = index;
+  if (mode === 3) {
+    const link = $("links").firstElementChild;
+    link.href = collections[3][index][3];
+    link.textContent = "Read essay ↗";
+  }
+  $("detail").textContent = collections[mode][index][2];
+  $("collection")
+    .querySelectorAll("button")
+    .forEach((el, i) => el.setAttribute("aria-pressed", i === index));
+  zoom = 0.71;
+  yaw = 0;
+  finish();
+  zoomLabel();
+}
+function populate() {
+  chosen = undefined;
+  tracking = mode === 7 ? 1 : 0;
+  const list = $("collection");
+  list.replaceChildren();
+  collections[mode]?.forEach(([name, score, , href], i) => {
+    const row = document.createElement("div"),
+      button = document.createElement("button"),
+      value = document.createElement("span"),
+      link = document.createElement("a");
+    value.textContent = score;
+    button.append(name, value);
+    button.onclick = () => inspect(i);
+    button.setAttribute("aria-pressed", "false");
+    link.textContent = "↗";
+    link.href = href;
+    link.setAttribute(
+      "aria-label",
+      "Open " + name + (mode === 7 ? " profile" : " on Medium"),
+    );
+    row.append(button, link);
+    list.append(row);
+  });
+}
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let elapsed = 0,
   manual = 0,
@@ -143,15 +233,29 @@ function enter(i, start) {
     if (!mode)
       $("detail").textContent = "Static view · Choose a chapter below.";
   }
+  populate();
   $("links").replaceChildren();
   if (!mode) {
-    action("Explore projects　→", () => go(1));
-    action("The ride　↗", () => go(5));
-    action("Watch film · 59s", base + "tour/knights-tour.mp4");
+    action("Contest record　→", () => go(7));
+    action("Writing", () => go(3));
+    action(
+      "Film · 67s",
+      location.protocol === "file:"
+        ? "KnightsTour.mp4"
+        : base + "tour/knights-tour.mp4",
+    );
   } else {
-    if (w && (i === 1 || i === 3)) {
-      const labels =
-        i === 1 ? ["Calendar", "Clock faces"] : ["Microphone", "Recorder"];
+    if (i === 7) {
+      action(w ? "Play the knight’s tour" : "The knight’s tour", () => go(4));
+      action("Writing →", () => go(3));
+    }
+    if (i === 3) {
+      action("Read on Medium ↗", "https://medium.com/@dhananjaydhawale9");
+      action("Chess Analytics →", () => go(1));
+    }
+    if (i === 4) action("Contest record", () => go(7));
+    if (w && i === 1) {
+      const labels = ["Calendar", "Clock faces"];
       action(labels[1], () => {
         secondary = !secondary;
         zoom = 0.71;
@@ -181,7 +285,7 @@ function enter(i, start) {
         });
       action("Open souvenir　✧", () => $("memory").showModal());
     }
-    action("← Board", () => go(0));
+    if (![3, 4, 7].includes(i)) action("← Board", () => go(0));
   }
   $("steps").hidden = i !== 4 || !w;
   opening = i === 4 && !!w && !paused && !reduced;
@@ -192,18 +296,24 @@ function enter(i, start) {
   resetLens();
   document
     .querySelectorAll("[data-id]")
-    .forEach((el, j) => el.setAttribute("aria-pressed", j === i));
+    .forEach((el) =>
+      el.setAttribute("aria-pressed", +el.dataset.id === (i === 4 ? 7 : i)),
+    );
 }
 function selected() {
+  if (location.hash === "#voice") return 3;
   return Math.max(
     0,
-    chapters.findIndex((c) => location.hash === "#" + c[0]),
+    chapters.findIndex((c) => c && location.hash === "#" + c[0]),
   );
 }
-onhashchange = () => enter(selected(), false);
+onhashchange = () => {
+  enter(selected(), false);
+  if (matchMedia("(max-width: 850px)").matches) window.scrollTo(0, 0);
+};
 document
   .querySelectorAll("[data-id]")
-  .forEach((el, i) => (el.onclick = () => go(i)));
+  .forEach((el) => (el.onclick = () => go(+el.dataset.id)));
 
 function updateStep(k) {
   step = Math.min(63, Math.max(0, k));
@@ -288,11 +398,10 @@ $("right").onclick = () => {
 $("zoom").onclick = () => {
   opening = false;
   zoom = zoom === 1 ? 0.71 : 1;
-  if (mode === 1 || mode === 3) {
+  if (mode === 1) {
     if (zoom === 1) {
       secondary = false;
-      $("links").firstElementChild.textContent =
-        mode === 1 ? "Clock faces" : "Recorder";
+      $("links").firstElementChild.textContent = "Clock faces";
     }
     yaw = 0;
   }
@@ -309,14 +418,16 @@ function zoomLabel() {
       : mode === 1
         ? "Calendar"
         : mode === 3
-          ? "Microphone"
-          : mode === 0
-            ? "Close-up"
-            : mode === 2
-              ? "Lapels"
-              : mode === 5 && !teamView
-                ? "Drivetrain"
-                : "";
+          ? "Spines"
+          : mode === 7
+            ? "Trophy"
+            : mode === 0
+              ? "Close-up"
+              : mode === 2
+                ? "Lapels"
+                : mode === 5 && !teamView
+                  ? "Drivetrain"
+                  : "";
   $("zoom").textContent = zoom === 1 ? name || "＋" : name ? "Wide" : "−";
   $("zoom").setAttribute(
     "aria-label",
@@ -326,9 +437,7 @@ function zoomLabel() {
 function resetLens() {
   secondary = false;
   detailBlend = 0;
-  if (w && (mode === 1 || mode === 3))
-    $("links").firstElementChild.textContent =
-      mode === 1 ? "Clock faces" : "Recorder";
+  if (w && mode === 1) $("links").firstElementChild.textContent = "Clock faces";
   lensMix = 0;
   zoom = 1;
   zoomLabel();
@@ -350,7 +459,7 @@ canvas.onpointerup = (e) => {
   if (
     drag &&
     Math.hypot(e.clientX - drag[0], e.clientY - drag[1]) < 6 &&
-    !mode &&
+    (!mode || collections[mode]) &&
     w
   ) {
     let rect = canvas.getBoundingClientRect(),
@@ -358,7 +467,7 @@ canvas.onpointerup = (e) => {
         ((e.clientX - rect.x) / rect.width) * 2 - 1,
         1 - ((e.clientY - rect.y) / rect.height) * 2,
       );
-    if (target) go(target);
+    if (target != null) mode ? inspect(target) : go(target);
   }
   drag = null;
 };
@@ -405,8 +514,9 @@ function animate(now) {
     if (intro === 1) $("skip").hidden = true;
   }
   const bicycle = mode === 5 && !teamView,
-    display = mode === 2 || bicycle || mode === 1 || mode === 3;
-  const close = (mode === 0 || display || touring) && zoom < 1;
+    display = mode === 2 || bicycle || mode === 1;
+  const close =
+    (mode === 0 || display || touring || collections[mode]) && zoom < 1;
   const follow = paused || (touring && !playing) ? 1 : 1 - Math.exp(-dt * 5);
   lensMix += ((close ? 1 : 0) - lensMix) * follow;
   if (opening) {
@@ -454,18 +564,14 @@ function animate(now) {
       5 + u * 11,
     ];
   }
-  if (mode === 1 || mode === 3) {
-    const clock = mode === 1;
+  if (mode === 1) {
     detailBlend += ((secondary ? 1 : 0) - detailBlend) * follow;
     const v = detailBlend,
       u = lensMix;
     const wide =
       11.64 * Math.max(1, (1.22 * canvas.clientHeight) / canvas.clientWidth);
-    const closeAt = clock
-      ? [1.24, 0.83 + 1.36 * v, 0.21, 7.93]
-      : [-2.32 + 3.7 * v, 2.45 - 0.72 * v, 0.778 - 0.49 * v, 4.42 + 3.32 * v];
-    const [x, y, z, r] = closeAt;
-    const a = yaw + (clock ? 0.09 : -0.11) + 0.124 * Math.sin(0.64 * t);
+    const [x, y, z, r] = [1.24, 0.83 + 1.36 * v, 0.21, 7.93];
+    const a = yaw + 0.09 + 0.124 * Math.sin(0.64 * t);
     const dist = mix(r, wide);
     focus = [
       x * u + Math.sin(a) * dist,
@@ -476,6 +582,30 @@ function animate(now) {
       z * u,
       32,
       8 + u * 6,
+    ];
+  }
+  if (collections[mode]) {
+    const hall = mode === 7,
+      u = lensMix;
+    tracking += ((chosen ?? 1) - tracking) * follow;
+    const x = u * (hall ? (tracking - 1) * 2.68 : 1.517 + 0.869 * tracking);
+    const z = u * (hall ? 0.83 - 1.48 * Math.abs(tracking - 1) : 1.1);
+    const a = yaw + 0.14 * Math.sin(0.49 * t);
+    const radius = mix(
+      hall ? 7.45 : 6.6,
+      11.85 * Math.max(1, (1.28 * canvas.clientHeight) / canvas.clientWidth),
+    );
+    focus = [
+      x + radius * Math.sin(a),
+      mix(2.3, hall ? 2.8 : 3.68),
+      z + radius * Math.cos(a),
+      x,
+      1.74,
+      z,
+      33,
+      7 + u * 3,
+      false,
+      chosen,
     ];
   }
   w.draw(

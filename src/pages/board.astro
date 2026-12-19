@@ -2,14 +2,7 @@
 import "@fontsource-variable/dm-sans";
 import "../tour/style.css";
 const base = import.meta.env.BASE_URL;
-const names = [
-  "Overview",
-  "Chess Analytics",
-  "Wearfolio",
-  "Voice Notes",
-  "The algorithm",
-  "Dragon Palace",
-];
+const names = [[0,"Overview"],[7,"Compete"],[3,"Writing"],[1,"Chess Analytics"],[2,"Wearfolio"],[5,"Dragon Palace"]];
 ---
 
 <!doctype html>
@@ -45,11 +38,11 @@ const names = [
         <div aria-live="polite">
           <h1 id="title">The Knight’s Tour</h1>
           <p id="story">
-            I’m Dhananjay. I build software at BNY, play chess and ride bikes.
-            My side projects usually start with a small annoyance.
+            I’m Dhananjay, a software engineer at BNY. I’ve solved 4,000+ problems and competed in 325+ live contests in two years.
           </p>
         </div>
-        <p id="detail">Choose a piece to open its story.</p>
+        <div id="collection"></div>
+        <p id="detail" aria-live="polite">Choose a piece to open its story.</p>
         <div id="links"></div>
         <div id="steps" hidden>
           <div class="tour-caption">
@@ -112,8 +105,8 @@ const names = [
       </section>
     </main>
     <footer>
-      {names.map((n, i) => (
-        <button data-id={i} aria-pressed={i === 0}>
+      {names.map(([id,n], i) => (
+        <button data-id={id} aria-pressed={i === 0}>
           <small>0{i}</small>
           {n}
         </button>
