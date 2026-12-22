@@ -297,6 +297,9 @@ summary {
   font-weight: 600;
   font-size: 15px;
 }
+.copy .more + .more {
+  margin-inline-start: 18px;
+}
 .copy .more {
   margin-top: 16px;
 }

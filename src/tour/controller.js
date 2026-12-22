@@ -15,13 +15,13 @@ const chapters = [
     "03　 /　 The rook",
     "Chess <em>Analytics</em>",
     "I wanted a GitHub contribution graph for my chess games. I play on Chess.com and Lichess, so I built one calendar for both.",
-    "Spring Boot handles imports in the background. React shows the games by day. The clock shows sample activity across 32 weeks.",
+    "Your game library stays in your browser. Import a PGN file or look up a player by username. The clock shows sample activity across 32 weeks.",
     "chess-analytics",
   ],
   [
     "wear",
     "04　 /　 The shirt",
-    "Wear<em>folio</em>",
+    "Digital <em>wardrobe</em>",
     "I wanted to decide what to wear without digging through my entire closet. So I digitized it.",
     "The app removes photo backgrounds on the phone and saves everything offline with SQLite. The jackets here are an imagined collection.",
   ],
@@ -265,9 +265,10 @@ function enter(i, start) {
         $("links").firstElementChild.textContent = labels[secondary ? 0 : 1];
       });
     }
+    if (i === 1) action("Open app　↗", "https://chess-analytics-dj.vercel.app/");
     if (repo)
       action(i === 4 ? "Contest templates　↗" : "View code　↗", gh + repo);
-    if (i === 2) action("Project details　↗", base + "projects/#wearfolio");
+    if (i === 2) action("Project details　↗", base + "projects/#digital-wardrobe");
     if (i === 5) {
       if (w)
         action("Team ride", () => {

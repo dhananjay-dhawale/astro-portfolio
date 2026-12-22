@@ -14,15 +14,16 @@ const projects = [
     name: "Chess Analytics",
     art: "knight",
     color: "#dce7ff",
-    stack: "Java · Spring Boot · React",
+    stack: "React · IndexedDB",
     repo: "chess-analytics",
+    demo: "https://chess-analytics-dj.vercel.app/",
     summary:
       "Import games from Chess.com, Lichess or a PGN file and explore years of play in activity heatmaps.",
     detail:
-      "Imports run in the background. SHA-256 hashes keep duplicate games out, even across overlapping imports of 10,000 to 30,000 games.",
+      "A web worker reads PGN files while the page stays responsive. Game summaries live in IndexedDB, and you can export a backup to move your library between browsers.",
   },
   {
-    name: "Wearfolio",
+    name: "Digital wardrobe",
     art: "shirt",
     color: "#ffe6ce",
     stack: "Expo · SQLite · Cloudflare Workers",
@@ -83,6 +84,7 @@ const projects = [
             <p>{p.detail}</p>
           </details>
         )}
+        {p.demo && <a class="more" href={p.demo}>Open app <ArrowUpRight size={16} /></a>}
         {p.repo && (
           <a
             class="more"

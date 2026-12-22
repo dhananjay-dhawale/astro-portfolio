@@ -6,10 +6,10 @@ import { FaGithub } from 'react-icons/fa';
 const projects = [
   {
     title: 'Chess Analytics',
-    description: 'Full-stack chess analytics app to analyze PGN files from Chess.com and Lichess. Upload 10-30k games, view calendar heatmaps, and track win/loss/draw stats with filtering by time control, color, and account.',
-    technologies: ['Java 21', 'Spring Boot', 'React', 'TypeScript', 'SQLite'],
+    description: 'Explore Chess.com and Lichess activity by day, import PGN files and save your library in the browser.',
+    technologies: ['React', 'IndexedDB'],
     githubLink: 'https://github.com/dhananjay-dhawale/chess-analytics',
-    demoLink: 'https://chess-analytics-frontend.onrender.com/'
+    demoLink: 'https://chess-analytics-dj.vercel.app/'
   },
   {
     title: 'Twitter Voice Notes Extension',
